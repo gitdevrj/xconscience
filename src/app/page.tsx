@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { ContentGrid } from "@/components/ContentCard";
 import { SectionTitle } from "@/components/SectionTitle";
+import { Decrypt } from "@/components/Decrypt";
 import { getSession } from "@/lib/auth";
 import { brl } from "@/lib/format";
 import { listContents, listProducts, listTopics, topicCounts } from "@/lib/queries";
@@ -35,7 +36,7 @@ export default async function Home() {
 
         <div className="relative">
           <p className="label-mono emerge" style={{ animationDelay: "0.4s" }}>
-            Portal · nº 00
+            <Decrypt text="Além do véu · nº 00" delay={700} />
           </p>
           <h1 className="mx-auto mt-8 max-w-4xl font-display text-[clamp(2.6rem,7vw,6rem)] leading-[1.02]">
             {HEADLINE.map((w, i) => (
@@ -64,7 +65,7 @@ export default async function Home() {
               <Link href="/cadastro" className="btn btn-primary">Atravessar</Link>
             )}
             <Link href="/assuntos" className="link-quiet font-mono text-[0.68rem] uppercase tracking-[0.24em]">
-              Observar primeiro
+              <Decrypt text="Observar primeiro" trigger="hover" />
             </Link>
           </div>
         </div>
@@ -164,7 +165,7 @@ export default async function Home() {
       {/* ——— Convite ——— */}
       {!signedIn && (
         <section data-reveal className="mx-auto mt-48 max-w-3xl px-5 text-center">
-          <p className="label-mono">Convite</p>
+          <p className="label-mono"><Decrypt text="Convite" /></p>
           <h2 className="mt-8 font-display text-4xl leading-tight md:text-6xl">
             A porta está aberta.
             <br />

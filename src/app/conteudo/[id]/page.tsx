@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Decrypt } from "@/components/Decrypt";
 import { notFound } from "next/navigation";
 import { registerViewAction } from "@/app/actions";
 import { ContentGrid } from "@/components/ContentCard";
@@ -46,7 +47,7 @@ export default async function Conteudo({ params }: { params: Promise<{ id: strin
       <div className="mt-8">
         {locked ? (
           <div className="card stars relative overflow-hidden px-6 py-16 text-center">
-            <p className="label-mono">◇ Restrito</p>
+            <p className="label-mono"><Decrypt text="◇ Restrito · atrás do véu" /></p>
             <h2 className="mt-6 font-display text-4xl italic">Este conteúdo ainda está velado.</h2>
             <p className="mx-auto mt-2 max-w-md text-mist">
               {item.summary

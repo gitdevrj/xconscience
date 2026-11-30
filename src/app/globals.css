@@ -217,6 +217,12 @@ body {
   border-color: var(--color-mist);
   color: var(--color-light);
 }
+.btn:focus-visible,
+.link-quiet:focus-visible {
+  outline: 1px solid var(--color-mist);
+  outline-offset: 5px;
+  border-radius: 0;
+}
 .btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
@@ -320,10 +326,53 @@ textarea.input {
   font-size: 0.875rem;
 }
 
+
+/* ---------- O véu (tela de entrada) ---------- */
+html[data-veil="lifted"] .veil-gate {
+  display: none;
+}
+/* Enquanto o véu está fechado, a página espera: as animações de entrada só começam quando ele sobe */
+html:not([data-veil="lifted"]) main .emerge {
+  animation-play-state: paused;
+}
+.veil-gate {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(233, 230, 223, 0.05), transparent 60%),
+    var(--color-void);
+}
+.veil-gate.is-lifting {
+  pointer-events: none;
+  animation: veil-lift 2.4s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+.veil-gate.is-lifting .veil-gate__inner {
+  animation: veil-dissolve 1.1s ease forwards;
+}
+@keyframes veil-lift {
+  0% { opacity: 1; transform: none; filter: blur(0); }
+  100% { opacity: 0; transform: translateY(-6%) scale(1.04); filter: blur(24px); }
+}
+@keyframes veil-dissolve {
+  to { opacity: 0; filter: blur(12px); letter-spacing: 0.1em; }
+}
+
+/* Barras do som ambiente */
+.sound-bar {
+  height: 12px;
+  transform-origin: bottom;
+  animation: sound 1.6s ease-in-out infinite;
+}
+@keyframes sound {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
+  }
+  .veil-gate.is-lifting {
+    display: none;
   }
   [data-reveal], .emerge {
     opacity: 1;

@@ -9,6 +9,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartProvider } from "@/components/cart";
 import { Atmosphere } from "@/components/Atmosphere";
+import { Gate } from "@/components/Gate";
+import { SoundToggle } from "@/components/SoundToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -22,9 +24,19 @@ export const viewport: Viewport = { themeColor: "#050506" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        {/* Se o véu já foi levantado nesta sessão, some com ele antes da primeira pintura */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("xc_veil"))document.documentElement.dataset.veil="lifted"}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-screen antialiased">
         <Atmosphere />
+        <Gate />
+        <SoundToggle />
         <CartProvider>
           <div className="relative z-10 flex min-h-screen flex-col">
             <Header />
