@@ -1,4 +1,5 @@
 /* Executa a coleta automática pelo terminal: npm run collect */
+import { closeDb } from "../src/db";
 import { runCollector } from "../src/lib/collector";
 
 runCollector()
@@ -10,4 +11,7 @@ runCollector()
     console.error(e);
     process.exitCode = 1;
   })
-  .finally(() => process.exit());
+  .finally(async () => {
+    await closeDb();
+    process.exit();
+  });

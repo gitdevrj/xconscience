@@ -16,6 +16,8 @@ npm run dev               # http://localhost:3000
 
 Entre com o ADMIN_EMAIL para acessar `/admin`.
 
+> **Banco local:** sem `DATABASE_URL`, o projeto usa o PGlite (Postgres embutido em `./.pglite`), que aceita **um processo por vez**. Não rode `npm run collect`, `db:*` ou `build` com o `npm run dev` aberto — use o botão **Coletar agora** no `/admin`. Prefere um Postgres de verdade? `docker compose up -d` e use `DATABASE_URL="postgres://xconscience:xconscience@localhost:5432/xconscience"`.
+
 ## Funcionalidades
 
 - **Cadastro/login** com aceite do manifesto. Conteúdo marcado como restrito só abre para membros.

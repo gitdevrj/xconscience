@@ -1,8 +1,9 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { orderItems, orders, products } from "@/db/schema";
+import { orders } from "@/db/schema";
 import { getMercadoPagoPayment } from "@/lib/payments/mercadopago";
+import { setOrderStatus } from "@/lib/store/orders";
 
 export const dynamic = "force-dynamic";
 
@@ -23,18 +24,10 @@ export async function POST(req: Request) {
   const order = await db.query.orders.findFirst({ where: eq(orders.id, payment.external_reference) });
   if (!order) return NextResponse.json({ ignored: true });
 
-  if (payment.status === "approved" && order.status !== "PAID") {
-    await db.update(orders).set({ status: "PAID", paymentRef: String(payment.id) }).where(eq(orders.id, order.id));
-    // Baixa de estoque dos itens físicos
-    const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
-    for (const it of items) {
-      await db
-        .update(products)
-        .set({ stock: sql`greatest(${products.stock} - ${it.quantity}, 0)` })
-        .where(eq(products.id, it.productId));
-    }
-  } else if (["rejected", "cancelled", "refunded"].includes(payment.status) && order.status === "PENDING") {
-    await db.update(orders).set({ status: "CANCELED" }).where(eq(orders.id, order.id));
+  if (payment.status === "approved") {
+    await setOrderStatus(order.id, "PAID", String(payment.id));
+  } else if (["rejected", "cancelled", "refunded", "charged_back"].includes(payment.status)) {
+    await setOrderStatus(order.id, "CANCELED", String(payment.id));
   }
   return NextResponse.json({ ok: true });
 }

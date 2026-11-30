@@ -3,10 +3,11 @@
 import { eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { contents, orders, products, sources, users } from "@/db/schema";
+import { contents, products, sources, users } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { runCollector } from "@/lib/collector";
 import { slugify } from "@/lib/format";
+import { setOrderStatus } from "@/lib/store/orders";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
@@ -113,8 +114,8 @@ export async function setOrderStatusAction(form: FormData) {
   await requireAdmin();
   const status = str(form, "status");
   if (!["PENDING", "PAID", "CANCELED"].includes(status)) return;
-  await db.update(orders).set({ status }).where(eq(orders.id, str(form, "id")));
-  revalidatePath("/admin/pedidos");
+  await setOrderStatus(str(form, "id"), status as "PENDING" | "PAID" | "CANCELED");
+  revalidatePath("/admin", "layout");
 }
 
 // ---------- Usuários ----------

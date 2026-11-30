@@ -2,7 +2,7 @@
       Rode: npm run db:seed  (idempotente — pode rodar mais de uma vez) */
 import bcrypt from "bcryptjs";
 import { and, eq } from "drizzle-orm";
-import { db } from "./index";
+import { closeDb, db } from "./index";
 import { contents, products as productsT, sources as sourcesT, topics as topicsT, users } from "./schema";
 
 const topics = [
@@ -192,7 +192,10 @@ async function main() {
 }
 
 main()
-  .then(() => process.exit(0))
+  .then(async () => {
+    await closeDb();
+    process.exit(0);
+  })
   .catch((e) => {
     console.error(e);
     process.exit(1);

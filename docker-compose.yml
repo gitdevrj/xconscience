@@ -1,0 +1,17 @@
+# Postgres local opcional (mais robusto que o PGlite embutido).
+# Suba com: docker compose up -d   e use no .env:
+# DATABASE_URL="postgres://xconscience:xconscience@localhost:5432/xconscience"
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: xconscience
+      POSTGRES_PASSWORD: xconscience
+      POSTGRES_DB: xconscience
+    ports:
+      - "5432:5432"
+    volumes:
+      - xconscience-db:/var/lib/postgresql/data
+volumes:
+  xconscience-db:
