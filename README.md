@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# xconscience
 
-## Getting Started
+Portal de expansão da consciência: coleta automaticamente **artigos, eBooks e vídeos do YouTube**, organiza por assunto, passa por curadoria e libera o conteúdo completo para membros cadastrados. Inclui **loja** com checkout via Mercado Pago.
 
-First, run the development server:
+**Stack:** Next.js 15 (App Router) · TypeScript · Tailwind 4 · Drizzle ORM · PostgreSQL (PGlite embutido no dev) · sessão JWT (jose + bcrypt)
+
+## Rodar localmente
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env      # ajuste ADMIN_EMAIL e SEED_ADMIN_PASSWORD
+npm run db:setup          # cria as tabelas + assuntos, fontes, clássicos e produtos
+npm run collect           # primeira coleta (com o servidor parado, por causa do PGlite)
+npm run dev               # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Entre com o ADMIN_EMAIL para acessar `/admin`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Funcionalidades
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Cadastro/login** com aceite do manifesto. Conteúdo marcado como restrito só abre para membros.
+- **Coletor automático** (`src/lib/collector`): feeds RSS, canais do YouTube (sem chave), busca no YouTube (`YOUTUBE_API_KEY`), Projeto Gutenberg e Open Library. Ele classifica por palavras-chave do assunto, dá uma nota de relevância (0–100) e penaliza títulos sensacionalistas.
+- **Curadoria** (`/admin/conteudos`): fila de aprovação, troca de assunto, define se o conteúdo é só para membros.
+- **Fontes** (`/admin/fontes`): adicione, pause ou colete por fonte.
+- **Assuntos, biblioteca com busca, favoritos, área de membros.**
+- **Loja**: carrinho, pedidos, Mercado Pago Checkout Pro + webhook (`/api/webhooks/mercadopago`). Sem token, o pedido fica pendente para pagamento via PIX/manual.
 
-## Learn More
+## Produção
 
-To learn more about Next.js, take a look at the following resources:
+1. Crie um Postgres (Neon, Supabase, Vercel Postgres) e defina `DATABASE_URL`.
+2. Defina `AUTH_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL` e, se quiser, `MERCADOPAGO_ACCESS_TOKEN` e `YOUTUBE_API_KEY`.
+3. `npm run db:setup` apontando para o banco de produção.
+4. Na Vercel, o `vercel.json` agenda a coleta diária em `/api/cron/collect`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Ao mudar o schema (`src/db/schema.ts`): `npm run db:generate` e depois `npm run db:migrate`.
