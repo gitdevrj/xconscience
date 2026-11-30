@@ -49,7 +49,7 @@ export default async function AdminHome() {
         <div className="mt-6 space-y-3">
           {runs.length === 0 && <p className="text-sm text-mist">Nenhuma coleta executada ainda.</p>}
           {runs.map((r) => (
-            <details key={r.id} className="rounded-xl border border-line p-3">
+            <details key={r.id} className="border border-line p-3">
               <summary className="cursor-pointer text-sm">
                 {r.startedAt.toLocaleString("pt-BR")} — {r.found} encontrados · <span className="text-ok">{r.created} novos</span>
                 {r.errors > 0 && <span className="text-bad"> · {r.errors} erros</span>}

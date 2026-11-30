@@ -47,7 +47,7 @@ export function RegisterForm({ next }: { next?: string }) {
         <label className="label" htmlFor="password">Senha (mín. 8 caracteres)</label>
         <input className="input" id="password" name="password" type="password" minLength={8} required autoComplete="new-password" />
       </div>
-      <label className="flex items-start gap-3 rounded-xl border border-line p-3 text-sm text-mist">
+      <label className="flex items-start gap-3 border border-line p-3 text-sm text-mist">
         <input type="checkbox" name="manifesto" className="mt-1 accent-[#d9b871]" required />
         <span>
           Li e aceito o <Link href="/manifesto" target="_blank" className="text-gold">manifesto xconscience</Link>: busco

@@ -2,51 +2,46 @@ import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { logoutAction } from "@/app/actions";
 import { CartLink } from "./cart";
+import { Sigil } from "./Sigil";
+
+const nav = "link-quiet font-mono text-[0.65rem] uppercase tracking-[0.24em]";
 
 export async function Header() {
   const session = await getSession();
   return (
-    <header className="sticky top-0 z-40 border-b border-line/60 bg-void/80 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center gap-6 px-5 py-4">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-full border border-gold/60 text-gold">✕</span>
-          <span className="font-display text-xl tracking-wide">
-            x<span className="text-gradient">conscience</span>
-          </span>
+    <header className="sticky top-0 z-40 bg-gradient-to-b from-void via-void/85 to-transparent backdrop-blur-[2px]">
+      <div className="mx-auto flex max-w-7xl items-center gap-10 px-5 py-6 md:px-10">
+        <Link href="/" className="group flex items-center gap-3" aria-label="xconscience — início">
+          <Sigil className="h-6 w-6 text-light/80 transition duration-700 group-hover:rotate-90 group-hover:text-light" />
+          <span className="font-mono text-[0.72rem] lowercase tracking-[0.42em] text-light/90">xconscience</span>
         </Link>
-        <nav className="hidden items-center gap-5 text-sm text-mist md:flex">
-          <Link href="/assuntos" className="hover:text-light">Assuntos</Link>
-          <Link href="/biblioteca" className="hover:text-light">Biblioteca</Link>
-          <Link href="/biblioteca?tipo=videos" className="hover:text-light">Vídeos</Link>
-          <Link href="/loja" className="hover:text-light">Loja</Link>
-          {session && <Link href="/membros" className="hover:text-light">Área de membros</Link>}
-          {session?.role === "ADMIN" && <Link href="/admin" className="text-gold hover:text-gold-soft">Admin</Link>}
+        <nav className="hidden items-center gap-8 md:flex">
+          <Link href="/assuntos" className={nav}>Assuntos</Link>
+          <Link href="/biblioteca" className={nav}>Biblioteca</Link>
+          <Link href="/loja" className={nav}>Loja</Link>
+          {session && <Link href="/membros" className={nav}>Membros</Link>}
+          {session?.role === "ADMIN" && <Link href="/admin" className={nav}>Admin</Link>}
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-7">
           <CartLink />
           {session ? (
             <>
-              <Link href="/conta" className="btn btn-ghost !px-4 !py-1.5">
-                {session.name.split(" ")[0]}
-              </Link>
+              <Link href="/conta" className={nav}>{session.name.split(" ")[0]}</Link>
               <form action={logoutAction}>
-                <button className="text-sm text-mist hover:text-light">Sair</button>
+                <button className={nav}>Sair</button>
               </form>
             </>
           ) : (
-            <>
-              <Link href="/entrar" className="text-sm text-mist hover:text-light">Entrar</Link>
-              <Link href="/cadastro" className="btn btn-primary !py-1.5">Abrir a mente</Link>
-            </>
+            <Link href="/entrar" className={nav}>Entrar</Link>
           )}
         </div>
       </div>
-      <nav className="flex gap-4 overflow-x-auto border-t border-line/40 px-5 py-2 text-sm text-mist md:hidden">
-        <Link href="/assuntos">Assuntos</Link>
-        <Link href="/biblioteca">Biblioteca</Link>
-        <Link href="/loja">Loja</Link>
-        {session && <Link href="/membros">Membros</Link>}
-        {session?.role === "ADMIN" && <Link href="/admin" className="text-gold">Admin</Link>}
+      <nav className="flex gap-6 overflow-x-auto px-5 pb-4 md:hidden">
+        <Link href="/assuntos" className={nav}>Assuntos</Link>
+        <Link href="/biblioteca" className={nav}>Biblioteca</Link>
+        <Link href="/loja" className={nav}>Loja</Link>
+        {session && <Link href="/membros" className={nav}>Membros</Link>}
+        {session?.role === "ADMIN" && <Link href="/admin" className={nav}>Admin</Link>}
       </nav>
     </header>
   );

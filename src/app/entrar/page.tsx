@@ -8,10 +8,10 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
   const { next } = await searchParams;
   if (await getSession()) redirect(next || "/membros");
   return (
-    <div className="mx-auto max-w-md px-5 py-20">
-      <h1 className="font-display text-4xl">Bem-vindo de volta</h1>
+    <div className="mx-auto max-w-md px-5 py-28">
+      <h1 className="font-display text-5xl">Bem-vindo de volta</h1>
       <p className="mt-2 text-mist">Entre para continuar sua jornada.</p>
-      <div className="card mt-8 p-6">
+      <div className="mt-12">
         <LoginForm next={next} />
       </div>
     </div>

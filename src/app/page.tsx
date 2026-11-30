@@ -1,9 +1,14 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { ContentGrid } from "@/components/ContentCard";
 import { SectionTitle } from "@/components/SectionTitle";
 import { getSession } from "@/lib/auth";
 import { brl } from "@/lib/format";
 import { listContents, listProducts, listTopics, topicCounts } from "@/lib/queries";
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+
+const HEADLINE = ["Há", "mais", "do", "que", "você", "foi", "ensinado", "a", "ver."];
 
 export default async function Home() {
   const [session, topics, counts, articles, videos, ebooks, products] = await Promise.all([
@@ -19,100 +24,156 @@ export default async function Home() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="stars relative overflow-hidden border-b border-line/60">
-        <div className="mx-auto max-w-7xl px-5 py-24 md:py-32">
-          <p className="text-xs uppercase tracking-[0.3em] text-gold/80">Portal de expansão da consciência</p>
-          <h1 className="mt-5 max-w-4xl font-display text-5xl leading-[1.05] md:text-7xl">
-            Pare de procurar a verdade no <span className="text-gradient">caos</span> da internet.
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg text-mist">
-            O xconscience busca todos os dias artigos, eBooks e vídeos sobre consciência, filosofia, espiritualidade e
-            ciência — e organiza tudo em trilhas claras, com curadoria. Menos ruído, menos confusão, mais conexão com o todo.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            {signedIn ? (
-              <Link href="/membros" className="btn btn-primary">Ir para a área de membros</Link>
-            ) : (
-              <Link href="/cadastro" className="btn btn-primary">Tenho a mente aberta — quero entrar</Link>
-            )}
-            <Link href="/assuntos" className="btn btn-ghost">Explorar assuntos</Link>
+      {/* ——— Limiar ——— */}
+      <section className="relative -mt-24 flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-5 pb-32 pt-36 text-center">
+        <div aria-hidden className="emerge pointer-events-none absolute left-1/2 top-1/2 w-[min(78vw,560px)] -translate-x-1/2 -translate-y-[58%]" style={{ animationDuration: "4s" }}>
+          <div className="eclipse animate-breathe">
+            <div className="orbit" />
+            <div className="orbit" style={{ inset: "-42%", opacity: 0.6 }} />
           </div>
+        </div>
+
+        <div className="relative">
+          <p className="label-mono emerge" style={{ animationDelay: "0.4s" }}>
+            Portal · nº 00
+          </p>
+          <h1 className="mx-auto mt-8 max-w-4xl font-display text-[clamp(2.6rem,7vw,6rem)] leading-[1.02]">
+            {HEADLINE.map((w, i) => (
+              <Fragment key={i}>
+                <span className="emerge inline-block" style={{ animationDelay: `${0.9 + i * 0.16}s` }}>
+                  {w === "ver." ? <em className="text-gradient pr-2">ver.</em> : w}
+                </span>
+                {i < HEADLINE.length - 1 && " "}
+              </Fragment>
+            ))}
+          </h1>
+          <p
+            className="emerge mx-auto mt-10 max-w-md text-[0.95rem] leading-relaxed text-mist"
+            style={{ animationDelay: `${0.9 + HEADLINE.length * 0.16 + 0.3}s` }}
+          >
+            Artigos, livros e vídeos sobre consciência, filosofia, espiritualidade e ciência — recolhidos em silêncio,
+            separados do ruído, organizados em trilhas.
+          </p>
+          <div
+            className="emerge mt-14 flex flex-wrap items-center justify-center gap-8"
+            style={{ animationDelay: `${0.9 + HEADLINE.length * 0.16 + 0.8}s` }}
+          >
+            {signedIn ? (
+              <Link href="/membros" className="btn btn-primary">Continuar</Link>
+            ) : (
+              <Link href="/cadastro" className="btn btn-primary">Atravessar</Link>
+            )}
+            <Link href="/assuntos" className="link-quiet font-mono text-[0.68rem] uppercase tracking-[0.24em]">
+              Observar primeiro
+            </Link>
+          </div>
+        </div>
+
+        <div className="emerge absolute bottom-8 hidden flex-col items-center gap-4 sm:flex" style={{ animationDelay: "4s" }}>
+          <span className="label-mono !text-[0.55rem] !text-mist/50">Desça</span>
+          <span className="scroll-cue" />
         </div>
       </section>
 
-      {/* Problema → solução */}
-      <section className="mx-auto grid max-w-7xl gap-6 px-5 py-20 md:grid-cols-3">
-        {[
-          ["Busca desorganizada", "Pular de vídeo em vídeo e de site em site gera tédio, confusão mental e perda de tempo."],
-          ["Organizado por trilhas", "Coletamos automaticamente o melhor conteúdo e classificamos por assunto, tipo e relevância."],
-          ["Curadoria com critério", "Fontes confiáveis, pontuação contra sensacionalismo e revisão antes de publicar."],
-        ].map(([t, d], i) => (
-          <div key={t} className="card p-6">
-            <span className="font-display text-3xl text-gold/70">0{i + 1}</span>
-            <h3 className="mt-3 font-display text-xl">{t}</h3>
-            <p className="mt-2 text-sm text-mist">{d}</p>
-          </div>
-        ))}
-      </section>
-
-      {/* Assuntos */}
-      <section className="mx-auto max-w-7xl px-5">
-        <SectionTitle eyebrow="Trilhas" title="Assuntos" href="/assuntos" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {topics.map((t) => (
-            <Link key={t.id} href={`/assuntos/${t.slug}`} className="card group p-5 transition hover:border-gold/50">
-              <span className="text-2xl text-gold">{t.icon}</span>
-              <h3 className="mt-3 font-display text-lg group-hover:text-gold-soft">{t.name}</h3>
-              <p className="mt-1 text-sm text-mist line-clamp-2">{t.description}</p>
-              <p className="mt-3 text-xs text-mist/70">{counts[t.id] ?? 0} conteúdos</p>
-            </Link>
+      {/* ——— Princípios ——— */}
+      <section className="mx-auto max-w-6xl px-5 py-40 md:px-10">
+        <div className="grid gap-16 md:grid-cols-3 md:gap-12">
+          {[
+            ["O ruído", "Pular de vídeo em vídeo, de site em site. Muita informação, pouca compreensão."],
+            ["A peneira", "Todos os dias, fontes escolhidas são lidas, classificadas por assunto e pesadas por relevância."],
+            ["O critério", "O sensacionalismo é penalizado. Nada é publicado sem passar pelos olhos da curadoria."],
+          ].map(([t, d], i) => (
+            <div key={t} data-reveal style={{ transitionDelay: `${i * 0.2}s` }}>
+              <p className="font-display text-sm italic text-mist/60">{ROMAN[i]}.</p>
+              <h3 className="mt-4 font-display text-3xl">{t}</h3>
+              <p className="mt-4 text-sm leading-relaxed text-mist">{d}</p>
+            </div>
           ))}
         </div>
       </section>
 
+      {/* ——— Trilhas ——— */}
+      <section className="mx-auto max-w-6xl px-5 md:px-10">
+        <SectionTitle eyebrow="Índice" title="As trilhas" href="/assuntos" />
+        <ol data-reveal>
+          {topics.map((t, i) => (
+            <li key={t.id}>
+              <Link
+                href={`/assuntos/${t.slug}`}
+                className="group grid grid-cols-[3rem_1fr_auto] items-baseline gap-4 border-b border-line py-7 transition-colors duration-700 hover:border-mist/40 md:grid-cols-[4rem_2.5rem_1fr_1.2fr_auto]"
+              >
+                <span className="font-mono text-[0.65rem] tracking-widest text-mist/50">{String(i + 1).padStart(2, "0")}</span>
+                <span className="hidden text-lg text-mist/50 transition duration-700 group-hover:text-light md:inline">{t.icon}</span>
+                <span className="font-display text-2xl text-light/80 transition duration-700 group-hover:translate-x-2 group-hover:text-light md:text-3xl">
+                  {t.name}
+                </span>
+                <span className="hidden text-sm text-mist/0 transition duration-700 group-hover:text-mist md:block line-clamp-2">
+                  {t.description}
+                </span>
+                <span className="font-mono text-[0.62rem] tracking-widest text-mist/50">{counts[t.id] ?? 0}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {ebooks.length > 0 && (
-        <section className="mx-auto mt-20 max-w-7xl px-5">
-          <SectionTitle eyebrow="Biblioteca" title="eBooks essenciais" href="/biblioteca?tipo=ebooks" />
+        <section className="mx-auto mt-40 max-w-7xl px-5 md:px-10">
+          <SectionTitle eyebrow="Biblioteca" title="Livros que atravessaram o tempo" href="/biblioteca?tipo=ebooks" />
           <ContentGrid items={ebooks} signedIn={signedIn} />
         </section>
       )}
       {articles.length > 0 && (
-        <section className="mx-auto mt-20 max-w-7xl px-5">
-          <SectionTitle eyebrow="Leituras" title="Artigos em destaque" href="/biblioteca?tipo=artigos" />
+        <section className="mx-auto mt-40 max-w-7xl px-5 md:px-10">
+          <SectionTitle eyebrow="Leituras" title="O que está sendo pensado" href="/biblioteca?tipo=artigos" />
           <ContentGrid items={articles} signedIn={signedIn} />
         </section>
       )}
       {videos.length > 0 && (
-        <section className="mx-auto mt-20 max-w-7xl px-5">
-          <SectionTitle eyebrow="Assistir" title="Vídeos recentes" href="/biblioteca?tipo=videos" />
+        <section className="mx-auto mt-40 max-w-7xl px-5 md:px-10">
+          <SectionTitle eyebrow="Imagens" title="Para ver de olhos abertos" href="/biblioteca?tipo=videos" />
           <ContentGrid items={videos} signedIn={signedIn} />
         </section>
       )}
 
-      {/* Loja */}
+      {/* ——— Loja ——— */}
       {products.length > 0 && (
-        <section className="mx-auto mt-20 max-w-7xl px-5">
-          <SectionTitle eyebrow="Loja" title="Para a sua prática" href="/loja" linkLabel="Ver a loja" />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mx-auto mt-40 max-w-6xl px-5 md:px-10">
+          <SectionTitle eyebrow="Objetos" title="Para a prática" href="/loja" linkLabel="Ver a loja" />
+          <ul data-reveal>
             {products.slice(0, 4).map((p) => (
-              <Link key={p.id} href={`/loja/${p.slug}`} className="card p-5 transition hover:border-gold/50">
-                <p className="text-xs uppercase tracking-wider text-mist">{p.category}</p>
-                <h3 className="mt-2 font-display text-lg">{p.name}</h3>
-                <p className="mt-3 text-gold-soft">{brl(p.priceCents)}</p>
-              </Link>
+              <li key={p.id}>
+                <Link
+                  href={`/loja/${p.slug}`}
+                  className="group flex items-baseline justify-between gap-6 border-b border-line py-6 transition-colors duration-700 hover:border-mist/40"
+                >
+                  <span>
+                    <span className="label-mono !text-[0.58rem]">{p.category}</span>
+                    <span className="mt-1 block font-display text-2xl text-light/80 transition duration-700 group-hover:text-light">
+                      {p.name}
+                    </span>
+                  </span>
+                  <span className="font-mono text-xs tracking-wider text-mist">{brl(p.priceCents)}</span>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
 
+      {/* ——— Convite ——— */}
       {!signedIn && (
-        <section className="mx-auto mt-24 max-w-4xl px-5 text-center">
-          <h2 className="font-display text-4xl">A porta está aberta. Mas só para quem quer atravessá-la.</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-mist">
+        <section data-reveal className="mx-auto mt-48 max-w-3xl px-5 text-center">
+          <p className="label-mono">Convite</p>
+          <h2 className="mt-8 font-display text-4xl leading-tight md:text-6xl">
+            A porta está aberta.
+            <br />
+            <em className="text-mist">Mas só para quem quer <span className="whitespace-nowrap">atravessá-la.</span></em>
+          </h2>
+          <p className="mx-auto mt-8 max-w-md text-sm leading-relaxed text-mist">
             O cadastro é gratuito e libera a biblioteca completa, os vídeos, os favoritos e as trilhas de estudo.
           </p>
-          <Link href="/cadastro" className="btn btn-primary mt-8">Criar meu acesso</Link>
+          <Link href="/cadastro" className="btn btn-primary mt-12">Criar meu acesso</Link>
         </section>
       )}
     </>

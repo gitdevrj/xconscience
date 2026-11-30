@@ -13,21 +13,21 @@ const principles = [
 
 export default function Manifesto() {
   return (
-    <div className="mx-auto max-w-3xl px-5 py-20">
-      <p className="text-xs uppercase tracking-[0.3em] text-gold/80">Manifesto</p>
-      <h1 className="mt-4 font-display text-5xl">A verdade se encontra com método, abertura e presença.</h1>
-      <div className="mt-12 space-y-8">
+    <div className="mx-auto max-w-3xl px-5 py-24">
+      <p className="label-mono">Manifesto</p>
+      <h1 className="mt-8 font-display text-5xl leading-tight md:text-6xl">A verdade se encontra com método, abertura e presença.</h1>
+      <div className="mt-20 border-t border-line">
         {principles.map(([t, d], i) => (
-          <div key={t} className="flex gap-6">
-            <span className="font-display text-2xl text-gold/60">{String(i + 1).padStart(2, "0")}</span>
+          <div key={t} data-reveal className="flex gap-8 border-b border-line py-10">
+            <span className="w-10 shrink-0 pt-2 font-display text-lg italic text-mist/60">{["I","II","III","IV","V","VI"][i]}.</span>
             <div>
-              <h2 className="font-display text-2xl">{t}</h2>
-              <p className="mt-1 text-mist">{d}</p>
+              <h2 className="font-display text-3xl">{t}</h2>
+              <p className="mt-3 leading-relaxed text-mist">{d}</p>
             </div>
           </div>
         ))}
       </div>
-      <Link href="/cadastro" className="btn btn-primary mt-14">Aceito e quero entrar</Link>
+      <Link href="/cadastro" className="btn btn-primary mt-16">Aceito e quero entrar</Link>
     </div>
   );
 }

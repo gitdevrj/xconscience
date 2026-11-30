@@ -24,11 +24,11 @@ export default async function Assunto({
     listContents({ topicId: topic.id, type: tipo ? TYPE_FROM_PARAM[tipo] : undefined, limit: 60, order: "relevance" }),
   ]);
   return (
-    <div className="mx-auto max-w-7xl px-5 py-16">
-      <span className="text-4xl text-gold">{topic.icon}</span>
-      <h1 className="mt-3 font-display text-5xl">{topic.name}</h1>
+    <div className="mx-auto max-w-7xl px-5 py-20 md:px-10">
+      <p className="label-mono">Trilha · {topic.icon}</p>
+      <h1 className="mt-6 font-display text-6xl">{topic.name}</h1>
       <p className="mt-3 max-w-2xl text-mist">{topic.description}</p>
-      <div className="mb-8 mt-8">
+      <div className="mb-14 mt-12">
         <TypeTabs base={`/assuntos/${slug}`} current={tipo} />
       </div>
       <ContentGrid items={items} signedIn={!!session} />

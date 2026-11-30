@@ -68,13 +68,8 @@ export function useCart() {
 export function CartLink() {
   const { count } = useCart();
   return (
-    <Link href="/carrinho" className="relative text-mist hover:text-light" aria-label="Carrinho">
-      <span className="text-lg">⌂</span>
-      {count > 0 && (
-        <span className="absolute -right-2 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-void">
-          {count}
-        </span>
-      )}
+    <Link href="/carrinho" className="link-quiet font-mono text-[0.65rem] uppercase tracking-[0.24em]" aria-label="Carrinho">
+      Carrinho{count > 0 && <span className="ml-1 text-light">[{count}]</span>}
     </Link>
   );
 }

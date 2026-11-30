@@ -1,27 +1,25 @@
 import Link from "next/link";
+import { Sigil } from "./Sigil";
+
+const link = "link-quiet font-mono text-[0.62rem] uppercase tracking-[0.24em]";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line/60">
-      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 text-sm text-mist md:grid-cols-3">
-        <div>
-          <p className="font-display text-lg text-light">xconscience</p>
-          <p className="mt-2 max-w-xs">
-            Um portal para expandir a consciência com conhecimento organizado, curado e conectado ao todo.
-          </p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <Link href="/assuntos" className="hover:text-light">Assuntos</Link>
-          <Link href="/biblioteca" className="hover:text-light">Biblioteca</Link>
-          <Link href="/loja" className="hover:text-light">Loja</Link>
-          <Link href="/manifesto" className="hover:text-light">Manifesto</Link>
-        </div>
-        <div>
-          <p>
-            Os conteúdos externos pertencem aos seus autores e são indicados com link para a fonte original.
-          </p>
-          <p className="mt-3">© {new Date().getFullYear()} xconscience</p>
-        </div>
+    <footer className="mt-40 px-5 pb-14 md:px-10">
+      <div className="mx-auto flex max-w-7xl flex-col items-center text-center">
+        <Sigil className="h-8 w-8 text-mist/60" />
+        <p className="mt-8 font-display text-2xl italic text-light/70">Quem procura já foi encontrado.</p>
+        <nav className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3">
+          <Link href="/assuntos" className={link}>Assuntos</Link>
+          <Link href="/biblioteca" className={link}>Biblioteca</Link>
+          <Link href="/loja" className={link}>Loja</Link>
+          <Link href="/manifesto" className={link}>Manifesto</Link>
+        </nav>
+        <div className="mt-16 h-px w-full max-w-xs bg-gradient-to-r from-transparent via-line to-transparent" />
+        <p className="mt-6 max-w-md text-xs leading-relaxed text-mist/60">
+          Os conteúdos externos pertencem aos seus autores e são indicados com link para a fonte original.
+        </p>
+        <p className="label-mono mt-4 !text-[0.58rem] !text-mist/40">© {new Date().getFullYear()} · xconscience</p>
       </div>
     </footer>
   );

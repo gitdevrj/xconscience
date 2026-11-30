@@ -38,7 +38,7 @@ export default async function Curadoria({ searchParams }: { searchParams: Promis
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-2">
         {STATUSES.map(([s, label]) => (
-          <Link key={s} href={`/admin/conteudos?status=${s}`} className={`rounded-full border px-4 py-1.5 text-sm ${status === s ? "border-gold text-gold-soft" : "border-line text-mist"}`}>
+          <Link key={s} href={`/admin/conteudos?status=${s}`} className={`border px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.2em] transition duration-500 ${status === s ? "border-light text-light" : "border-line text-mist"}`}>
             {label} ({countOf[s] ?? 0})
           </Link>
         ))}

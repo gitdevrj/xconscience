@@ -18,7 +18,7 @@ export default async function Produto({ params }: { params: Promise<{ slug: stri
         <ProductImage src={p.imageUrl} category={p.category} />
       </div>
       <div>
-        <Link href={`/loja?categoria=${encodeURIComponent(p.category)}`} className="text-xs uppercase tracking-wider text-gold/80">{p.category}</Link>
+        <Link href={`/loja?categoria=${encodeURIComponent(p.category)}`} className="label-mono">{p.category}</Link>
         <h1 className="mt-2 font-display text-4xl">{p.name}</h1>
         <p className="mt-4 text-3xl text-gold-soft">{brl(p.priceCents)}</p>
         <p className="mt-6 leading-relaxed text-mist">{p.description}</p>

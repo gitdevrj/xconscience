@@ -45,9 +45,9 @@ export default async function Conteudo({ params }: { params: Promise<{ id: strin
 
       <div className="mt-8">
         {locked ? (
-          <div className="card stars relative overflow-hidden p-10 text-center">
-            <p className="text-4xl">🔒</p>
-            <h2 className="mt-4 font-display text-3xl">Conteúdo para membros</h2>
+          <div className="card stars relative overflow-hidden px-6 py-16 text-center">
+            <p className="label-mono">◇ Restrito</p>
+            <h2 className="mt-6 font-display text-4xl italic">Este conteúdo ainda está velado.</h2>
             <p className="mx-auto mt-2 max-w-md text-mist">
               {item.summary
                 ? item.summary.length > 220
@@ -55,7 +55,7 @@ export default async function Conteudo({ params }: { params: Promise<{ id: strin
                   : item.summary
                 : "Cadastre-se gratuitamente para acessar este conteúdo."}
             </p>
-            <div className="mt-6 flex justify-center gap-3">
+            <div className="mt-10 flex flex-wrap justify-center gap-4">
               <Link href={`/cadastro?next=/conteudo/${item.id}`} className="btn btn-primary">Criar acesso gratuito</Link>
               <Link href={`/entrar?next=/conteudo/${item.id}`} className="btn btn-ghost">Já sou membro</Link>
             </div>
@@ -63,7 +63,7 @@ export default async function Conteudo({ params }: { params: Promise<{ id: strin
         ) : (
           <>
             {yt ? (
-              <div className="aspect-video overflow-hidden rounded-2xl border border-line">
+              <div className="aspect-video overflow-hidden border border-line">
                 <iframe
                   src={`https://www.youtube-nocookie.com/embed/${yt}`}
                   title={item.title}
@@ -76,7 +76,7 @@ export default async function Conteudo({ params }: { params: Promise<{ id: strin
               <div className="grid gap-8 md:grid-cols-[220px_1fr]">
                 {item.imageUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.imageUrl} alt="" className="w-full rounded-xl border border-line object-cover" />
+                  <img src={item.imageUrl} alt="" className="w-full border border-line object-cover" />
                 )}
                 <div className={item.imageUrl ? "" : "md:col-span-2"}>
                   <p className="text-lg leading-relaxed text-light/90">{item.summary}</p>

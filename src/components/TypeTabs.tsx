@@ -20,7 +20,7 @@ export function TypeTabs({ base, current, params = {} }: { base: string; current
           <Link
             key={value}
             href={`${base}${qs.size ? `?${qs}` : ""}`}
-            className={`rounded-full border px-4 py-1.5 text-sm ${active ? "border-gold bg-gold/10 text-gold-soft" : "border-line text-mist hover:text-light"}`}
+            className={`border px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.2em] transition duration-500 ${active ? "border-light text-light" : "border-line text-mist hover:text-light"}`}
           >
             {label}
           </Link>

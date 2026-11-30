@@ -12,13 +12,13 @@ export default async function Loja({ searchParams }: { searchParams: Promise<{ c
   const items = categoria ? all.filter((p) => p.category === categoria) : all;
   return (
     <div className="mx-auto max-w-7xl px-5 py-16">
-      <p className="text-xs uppercase tracking-[0.3em] text-gold/80">Loja</p>
+      <p className="label-mono">Loja</p>
       <h1 className="mt-3 font-display text-5xl">Ferramentas para a jornada</h1>
       <p className="mt-3 max-w-2xl text-mist">Produtos físicos e digitais escolhidos para apoiar sua prática e seus estudos.</p>
       <div className="mb-8 mt-8 flex flex-wrap gap-2">
-        <Link href="/loja" className={`rounded-full border px-4 py-1.5 text-sm ${!categoria ? "border-gold text-gold-soft" : "border-line text-mist"}`}>Todos</Link>
+        <Link href="/loja" className={`border px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.2em] transition duration-500 ${!categoria ? "border-light text-light" : "border-line text-mist"}`}>Todos</Link>
         {categories.map((c) => (
-          <Link key={c} href={`/loja?categoria=${encodeURIComponent(c)}`} className={`rounded-full border px-4 py-1.5 text-sm ${categoria === c ? "border-gold text-gold-soft" : "border-line text-mist"}`}>
+          <Link key={c} href={`/loja?categoria=${encodeURIComponent(c)}`} className={`border px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.2em] transition duration-500 ${categoria === c ? "border-light text-light" : "border-line text-mist"}`}>
             {c}
           </Link>
         ))}

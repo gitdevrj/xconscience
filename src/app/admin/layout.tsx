@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 lg:grid-cols-[200px_1fr]">
       <aside className="flex gap-2 overflow-x-auto lg:flex-col">
-        <p className="hidden text-xs uppercase tracking-[0.2em] text-gold/80 lg:block">Administração</p>
+        <p className="label-mono hidden lg:block">Administração</p>
         {nav.map(([href, label]) => (
           <Link key={href} href={href} className="whitespace-nowrap rounded-lg px-3 py-2 text-sm text-mist hover:bg-deep hover:text-light">
             {label}

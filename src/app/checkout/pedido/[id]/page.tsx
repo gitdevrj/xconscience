@@ -18,7 +18,7 @@ export default async function Pedido({ params }: { params: Promise<{ id: string 
   if (!order) notFound();
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
-      <p className="text-xs uppercase tracking-[0.3em] text-gold/80">Pedido #{order.id.slice(0, 8)}</p>
+      <p className="label-mono">Pedido #{order.id.slice(0, 8)}</p>
       <h1 className="mt-3 font-display text-4xl">
         {order.status === "PAID" ? "Pagamento confirmado ✓" : order.status === "CANCELED" ? "Pedido cancelado" : "Pedido recebido"}
       </h1>
