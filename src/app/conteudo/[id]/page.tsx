@@ -3,10 +3,11 @@ import { Decrypt } from "@/components/Decrypt";
 import { notFound } from "next/navigation";
 import { registerViewAction } from "@/app/actions";
 import { ContentGrid } from "@/components/ContentCard";
+import { ProductShelf } from "@/components/ProductShelf";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { getSession } from "@/lib/auth";
 import { TYPE_LABEL, dateBR, youtubeId } from "@/lib/format";
-import { getContent, listContents, userFavoriteIds } from "@/lib/queries";
+import { getContent, listContents, productsForTopic, userFavoriteIds } from "@/lib/queries";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const c = await getContent((await params).id);
@@ -22,10 +23,15 @@ export default async function Conteudo({ params }: { params: Promise<{ id: strin
   }
   const locked = item.restricted && !session;
   if (!locked) await registerViewAction(item.id);
-  const [favs, related] = await Promise.all([
+  const [favs, sameAspect, sameTopic, shelf] = await Promise.all([
     userFavoriteIds(session?.sub),
-    item.topicId ? listContents({ topicId: item.topicId, limit: 5, order: "relevance" }) : Promise.resolve([]),
+    item.aspectId ? listContents({ aspectId: item.aspectId, limit: 5, order: "relevance" }) : Promise.resolve([]),
+    item.topicId ? listContents({ topicId: item.topicId, limit: 9, order: "relevance" }) : Promise.resolve([]),
+    productsForTopic(item.topicId),
   ]);
+  // Primeiro o mesmo aspecto (mais específico), depois o restante da trilha
+  const seen = new Set([item.id]);
+  const related = [...sameAspect, ...sameTopic].filter((r) => !seen.has(r.id) && seen.add(r.id));
   const yt = item.type === "VIDEO" ? youtubeId(item.url) : null;
 
   return (
@@ -35,6 +41,11 @@ export default async function Conteudo({ params }: { params: Promise<{ id: strin
         {item.topic && (
           <Link href={`/assuntos/${item.topic.slug}`} className="chip hover:text-gold">
             {item.topic.icon} {item.topic.name}
+          </Link>
+        )}
+        {item.topic && item.aspect && (
+          <Link href={`/assuntos/${item.topic.slug}?aspecto=${item.aspect.slug}`} className="chip hover:text-gold">
+            {item.aspect.name}
           </Link>
         )}
         {item.status !== "APPROVED" && <span className="chip border-warn/50 text-warn">Pré-visualização · {item.status}</span>}
@@ -97,10 +108,15 @@ export default async function Conteudo({ params }: { params: Promise<{ id: strin
         )}
       </div>
 
-      {related.filter((r) => r.id !== item.id).length > 0 && (
-        <section className="mt-16">
-          <h2 className="mb-6 font-display text-2xl">Continue na trilha</h2>
-          <ContentGrid items={related.filter((r) => r.id !== item.id).slice(0, 4)} signedIn={!!session} />
+      <ProductShelf
+        products={shelf}
+        context={item.topic ? `Para quem quer ir além da leitura em ${item.topic.name}.` : undefined}
+      />
+
+      {related.length > 0 && (
+        <section className="mt-24">
+          <h2 className="mb-10 font-display text-3xl">Continue na trilha</h2>
+          <ContentGrid items={related.slice(0, 4)} signedIn={!!session} />
         </section>
       )}
     </div>

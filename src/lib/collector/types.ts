@@ -10,6 +10,13 @@ export type CollectedItem = {
   language?: string | null;
   externalId?: string | null;
   publishedAt?: Date | null;
+  /** Tags do vídeo (YouTube) — entram na classificação */
+  tags?: string[];
+  views?: number | null;
+  likes?: number | null;
+  durationSec?: number | null;
+  /** Dica da busca que encontrou o item — usada só se o conteúdo não casar com nenhum tema */
+  hint?: { topicId?: string | null; aspectId?: string | null };
 };
 
 export type SourceLike = {
@@ -18,6 +25,9 @@ export type SourceLike = {
   type: string;
   value: string;
 };
+
+/** Registro de execução: o coletor anota aqui o que cada fonte fez */
+export type Logger = (line: string) => void;
 
 export const UA = "xconscience-collector/1.0 (+https://github.com/gitdevrj/xconscience)";
 

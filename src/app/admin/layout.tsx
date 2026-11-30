@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 const nav = [
   ["/admin", "Painel"],
   ["/admin/conteudos", "Curadoria"],
+  ["/admin/temas", "Temas & varredura"],
   ["/admin/fontes", "Fontes de coleta"],
   ["/admin/produtos", "Produtos"],
   ["/admin/pedidos", "Pedidos"],

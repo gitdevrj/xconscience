@@ -34,9 +34,32 @@ export const topics = pgTable("topics", {
 });
 
 /**
+ * Aspectos (subtemas) de um assunto. Ex.: Paranormal → EQM, projeção astral, mediunidade…
+ * keywords: palavras que identificam o aspecto no título/descrição/tags (classificação).
+ * queries: buscas que a varredura do YouTube faz para este aspecto (uma por linha).
+ * A classificação de cada vídeo é feita pelo conteúdo — nunca pela busca que o encontrou.
+ */
+export const aspects = pgTable("aspects", {
+  id: id(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  keywords: text("keywords").notNull().default(""),
+  queries: text("queries").notNull().default(""),
+  active: boolean("active").notNull().default(true),
+  order: integer("order").notNull().default(0),
+  /** Última vez que a varredura buscou este aspecto (a varredura começa pelos mais antigos) */
+  lastSweptAt: timestamp("last_swept_at", { withTimezone: true }),
+  topicId: text("topic_id")
+    .notNull()
+    .references(() => topics.id, { onDelete: "cascade" }),
+  createdAt: createdAt(),
+});
+
+/**
  * Fontes da coleta automática.
- * type: "RSS" | "YOUTUBE_CHANNEL" | "YOUTUBE_SEARCH" | "GUTENBERG" | "OPENLIBRARY"
- * value: URL do feed, channel_id do YouTube ou termo de busca
+ * type: "RSS" | "YOUTUBE_CHANNEL" | "YOUTUBE_SEARCH" | "YOUTUBE_SWEEP" | "GUTENBERG" | "OPENLIBRARY"
+ * value: URL do feed, channel_id do YouTube, termo de busca ou (varredura) limite de buscas por execução
  */
 export const sources = pgTable("sources", {
   id: id(),
@@ -77,10 +100,15 @@ export const contents = pgTable(
     score: integer("score").notNull().default(0),
     views: integer("views").notNull().default(0),
     topicId: text("topic_id").references(() => topics.id, { onDelete: "set null" }),
+    aspectId: text("aspect_id").references(() => aspects.id, { onDelete: "set null" }),
     sourceId: text("source_id").references(() => sources.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
-  (t) => [index("contents_status_type_idx").on(t.status, t.type), index("contents_topic_idx").on(t.topicId)],
+  (t) => [
+    index("contents_status_type_idx").on(t.status, t.type),
+    index("contents_topic_idx").on(t.topicId),
+    index("contents_aspect_idx").on(t.aspectId),
+  ],
 );
 
 export const favorites = pgTable(
@@ -124,6 +152,20 @@ export const products = pgTable("products", {
   createdAt: createdAt(),
 });
 
+/** Produtos ligados a assuntos: é assim que cada trilha e cada conteúdo indicam a loja certa */
+export const productTopics = pgTable(
+  "product_topics",
+  {
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    topicId: text("topic_id")
+      .notNull()
+      .references(() => topics.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.productId, t.topicId] })],
+);
+
 /** status: "PENDING" | "PAID" | "CANCELED" */
 export const orders = pgTable("orders", {
   id: id(),
@@ -157,13 +199,28 @@ export const orderItems = pgTable("order_items", {
 
 // ---------------- Relações ----------------
 
-export const topicsRelations = relations(topics, ({ many }) => ({ contents: many(contents), sources: many(sources) }));
+export const topicsRelations = relations(topics, ({ many }) => ({
+  contents: many(contents),
+  sources: many(sources),
+  aspects: many(aspects),
+  products: many(productTopics),
+}));
+export const aspectsRelations = relations(aspects, ({ one, many }) => ({
+  topic: one(topics, { fields: [aspects.topicId], references: [topics.id] }),
+  contents: many(contents),
+}));
+export const productTopicsRelations = relations(productTopics, ({ one }) => ({
+  product: one(products, { fields: [productTopics.productId], references: [products.id] }),
+  topic: one(topics, { fields: [productTopics.topicId], references: [topics.id] }),
+}));
+export const productsRelations = relations(products, ({ many }) => ({ topics: many(productTopics) }));
 export const sourcesRelations = relations(sources, ({ one, many }) => ({
   topic: one(topics, { fields: [sources.topicId], references: [topics.id] }),
   contents: many(contents),
 }));
 export const contentsRelations = relations(contents, ({ one, many }) => ({
   topic: one(topics, { fields: [contents.topicId], references: [topics.id] }),
+  aspect: one(aspects, { fields: [contents.aspectId], references: [aspects.id] }),
   source: one(sources, { fields: [contents.sourceId], references: [sources.id] }),
   favorites: many(favorites),
 }));
@@ -183,5 +240,6 @@ export const usersRelations = relations(users, ({ many }) => ({ favorites: many(
 
 export type Content = typeof contents.$inferSelect;
 export type Topic = typeof topics.$inferSelect;
+export type Aspect = typeof aspects.$inferSelect;
 export type Product = typeof products.$inferSelect;
 export type Source = typeof sources.$inferSelect;

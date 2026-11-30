@@ -1,21 +1,26 @@
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { collectorRuns, contents, sources as sourcesT, topics as topicsT } from "@/db/schema";
+import { aspects as aspectsT, collectorRuns, contents, sources as sourcesT, topics as topicsT } from "@/db/schema";
 import { classify, relevance } from "./classify";
 import { collectGutenberg, collectOpenLibrary } from "./ebooks";
 import { collectRss, collectYoutubeChannel } from "./rss";
-import type { CollectedItem, SourceLike } from "./types";
-import { collectYoutubeSearch } from "./youtube";
+import type { CollectedItem, Logger, SourceLike } from "./types";
+import { collectYoutubeSearch, collectYoutubeSweep } from "./youtube";
 
 export const SOURCE_TYPES: Record<string, { label: string; hint: string }> = {
   RSS: { label: "Feed RSS (artigos)", hint: "URL do feed RSS/Atom" },
   YOUTUBE_CHANNEL: { label: "Canal do YouTube", hint: "ID do canal (UC...) ou URL do feed" },
-  YOUTUBE_SEARCH: { label: "Busca no YouTube", hint: "Termo de busca (requer YOUTUBE_API_KEY)" },
+  YOUTUBE_SWEEP: {
+    label: "Varredura temática do YouTube",
+    hint: "Máximo de buscas por execução (padrão 30). As buscas vêm dos aspectos em /admin/temas",
+  },
+  YOUTUBE_SEARCH: { label: "Busca no YouTube (termo único)", hint: "Termo de busca (requer YOUTUBE_API_KEY)" },
   GUTENBERG: { label: "eBooks — Projeto Gutenberg", hint: "Termo de busca (inglês funciona melhor)" },
   OPENLIBRARY: { label: "eBooks — Open Library", hint: "Termo de busca" },
 };
 
-const handlers: Record<string, (s: SourceLike) => Promise<CollectedItem[]>> = {
+const handlers: Record<string, (s: SourceLike, log: Logger) => Promise<CollectedItem[]>> = {
+  YOUTUBE_SWEEP: collectYoutubeSweep,
   RSS: collectRss,
   YOUTUBE_CHANNEL: collectYoutubeChannel,
   YOUTUBE_SEARCH: collectYoutubeSearch,
@@ -40,7 +45,13 @@ export async function runCollector(opts: { sourceId?: string } = {}): Promise<Co
   let created = 0;
   let errors = 0;
 
-  const topicRows = await db.select({ id: topicsT.id, keywords: topicsT.keywords }).from(topicsT);
+  const [topicBase, aspectRows] = await Promise.all([
+    db.select({ id: topicsT.id, keywords: topicsT.keywords }).from(topicsT),
+    db
+      .select({ id: aspectsT.id, topicId: aspectsT.topicId, keywords: aspectsT.keywords, active: aspectsT.active })
+      .from(aspectsT),
+  ]);
+  const topicRows = topicBase.map((t) => ({ ...t, aspects: aspectRows.filter((a) => a.topicId === t.id) }));
   const sourceRows = await db
     .select()
     .from(sourcesT)
@@ -53,7 +64,7 @@ export async function runCollector(opts: { sourceId?: string } = {}): Promise<Co
       continue;
     }
     try {
-      const items = await handler(source);
+      const items = await handler(source, (line) => log.push(line));
       found += items.length;
       const urls = items.map((i) => i.url);
       const existing = new Set(
@@ -65,7 +76,8 @@ export async function runCollector(opts: { sourceId?: string } = {}): Promise<Co
       const fresh = items.flatMap((item) => {
         if (existing.has(item.url)) return [];
         existing.add(item.url);
-        const { topicId, matches } = classify(item, topicRows, source.topicId);
+        // Classificação pelo conteúdo; a dica da busca/fonte só vale se nada casar
+        const { topicId, aspectId, matches } = classify(item, topicRows, item.hint ?? { topicId: source.topicId });
         const score = relevance(item, matches);
         if (score < MIN_SCORE) return [];
         return [
@@ -82,6 +94,7 @@ export async function runCollector(opts: { sourceId?: string } = {}): Promise<Co
             sourceName: source.name,
             sourceId: source.id,
             topicId,
+            aspectId,
             score,
             status: source.autoApprove ? "APPROVED" : "PENDING",
           },

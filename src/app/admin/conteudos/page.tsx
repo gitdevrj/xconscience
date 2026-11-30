@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { and, asc, count, desc, eq, ilike, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { contents, topics } from "@/db/schema";
+import { aspects, contents, topics } from "@/db/schema";
 import { TYPE_LABEL, dateBR } from "@/lib/format";
 import { deleteContentAction, setContentStatusAction, updateContentAction } from "../actions";
 
@@ -23,9 +23,13 @@ export default async function Curadoria({ searchParams }: { searchParams: Promis
       where: and(...where),
       orderBy: [desc(contents.score), desc(contents.createdAt)],
       limit: 100,
-      with: { topic: { columns: { name: true } } },
+      with: { topic: { columns: { name: true } }, aspect: { columns: { name: true } } },
     }),
-    db.select({ id: topics.id, name: topics.name }).from(topics).orderBy(asc(topics.order)),
+    db.query.topics.findMany({
+      columns: { id: true, name: true },
+      orderBy: [asc(topics.order)],
+      with: { aspects: { columns: { id: true, name: true }, orderBy: [asc(aspects.order)] } },
+    }),
     db.select({ status: contents.status, n: count() }).from(contents).groupBy(contents.status),
   ]);
   const countOf = Object.fromEntries(counts.map((c) => [c.status, Number(c.n)]));
@@ -76,15 +80,29 @@ export default async function Curadoria({ searchParams }: { searchParams: Promis
                 <span className="chip">{TYPE_LABEL[r.type]}</span>
                 <span className={`chip ${r.score >= 60 ? "text-ok" : r.score >= 40 ? "text-warn" : "text-bad"}`}>relevância {r.score}</span>
                 <span className="chip">{r.sourceName}</span>
+                <span className="chip">{r.topic ? `${r.topic.name}${r.aspect ? ` → ${r.aspect.name}` : ""}` : "sem tema"}</span>
                 {r.publishedAt && <span className="chip">{dateBR(r.publishedAt)}</span>}
               </div>
               <a href={r.url} target="_blank" rel="noopener noreferrer" className="mt-2 block font-medium hover:text-gold">{r.title} ↗</a>
               <p className="mt-1 text-sm text-mist line-clamp-2">{r.summary}</p>
               <form action={updateContentAction} className="mt-3 flex flex-wrap items-center gap-3 text-sm">
                 <input type="hidden" name="id" value={r.id} />
-                <select name="topicId" defaultValue={r.topicId ?? ""} className="input !w-auto !py-1.5">
-                  <option value="">Sem assunto</option>
-                  {topicList.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                <select
+                  name="classification"
+                  defaultValue={r.aspectId ? `a:${r.aspectId}` : r.topicId ? `t:${r.topicId}` : ""}
+                  className="input !w-auto !py-1.5"
+                >
+                  <option value="">Sem tema</option>
+                  {topicList.map((t) => (
+                    <optgroup key={t.id} label={t.name}>
+                      <option value={`t:${t.id}`}>{t.name} (geral)</option>
+                      {t.aspects.map((a) => (
+                        <option key={a.id} value={`a:${a.id}`}>
+                          {t.name} → {a.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
                 </select>
                 <label className="flex items-center gap-2 text-mist">
                   <input type="checkbox" name="restricted" defaultChecked={r.restricted} /> Só membros

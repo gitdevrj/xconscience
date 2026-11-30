@@ -3,66 +3,19 @@
 import bcrypt from "bcryptjs";
 import { and, eq } from "drizzle-orm";
 import { db } from "./index";
-import { contents, products as productsT, sources as sourcesT, topics as topicsT, users } from "./schema";
+import {
+  aspects as aspectsT,
+  contents,
+  productTopics,
+  products as productsT,
+  sources as sourcesT,
+  topics as topicsT,
+  users,
+} from "./schema";
+import { PRODUCT_TOPICS, TAXONOMY } from "./taxonomy";
 
-const topics = [
-  {
-    slug: "consciencia-e-mente",
-    name: "Consciência & Mente",
-    icon: "◉",
-    description: "O que é a consciência, de onde ela vem e como se expande. Teorias, experiências e investigações sobre a natureza da mente.",
-    keywords: "consciência,consciencia,consciousness,mente,mind,awareness,percepção,perception,ego,self,qualia,panpsychism",
-  },
-  {
-    slug: "meditacao-e-praticas",
-    name: "Meditação & Práticas",
-    icon: "◎",
-    description: "Técnicas contemplativas, respiração, atenção plena e práticas que transformam a forma como percebemos a realidade.",
-    keywords: "meditação,meditacao,meditation,mindfulness,atenção plena,respiração,breathwork,yoga,contemplative,contemplação,silence,silêncio",
-  },
-  {
-    slug: "filosofia",
-    name: "Filosofia",
-    icon: "△",
-    description: "As grandes perguntas — verdade, existência, ética e sentido — pelas tradições do Ocidente e do Oriente.",
-    keywords: "filosofia,philosophy,stoic,estoicismo,stoicism,ética,ethics,metafísica,metaphysics,existencial,existential,plato,platão,nietzsche,epistemology,truth,verdade",
-  },
-  {
-    slug: "espiritualidade-e-tradicoes",
-    name: "Espiritualidade & Tradições",
-    icon: "✦",
-    description: "Sabedoria perene das tradições: budismo, taoísmo, vedanta, hermetismo, misticismo cristão e sufismo.",
-    keywords: "espiritualidade,spirituality,spiritual,budismo,buddhism,buddhist,zen,tao,taoism,vedanta,hermetic,hermetismo,mystic,misticismo,sufi,gnostic,dharma,karma,sagrado,sacred",
-  },
-  {
-    slug: "ciencia-e-cosmos",
-    name: "Ciência & Cosmos",
-    icon: "✷",
-    description: "Física quântica, cosmologia e a fronteira da ciência sobre a natureza da realidade e do universo.",
-    keywords: "quântica,quantum,física,physics,cosmos,cosmologia,cosmology,universe,universo,relativity,relatividade,spacetime,big bang,black hole,buraco negro,reality,realidade",
-  },
-  {
-    slug: "neurociencia",
-    name: "Neurociência",
-    icon: "⌬",
-    description: "Cérebro, comportamento e estados de consciência à luz da pesquisa científica.",
-    keywords: "neurociência,neurociencia,neuroscience,cérebro,cerebro,brain,neuron,neurônio,neuroplasticity,neuroplasticidade,dopamine,sleep,sono,dream,sonho,psychedelic,psicodélico",
-  },
-  {
-    slug: "autoconhecimento",
-    name: "Autoconhecimento & Psicologia",
-    icon: "◐",
-    description: "Psicologia profunda, emoções, hábitos e o caminho de conhecer a si mesmo.",
-    keywords: "autoconhecimento,self-knowledge,psicologia,psychology,jung,emoções,emotions,emotion,trauma,habit,hábito,wellbeing,bem-estar,purpose,propósito,shadow,sombra,happiness,felicidade",
-  },
-  {
-    slug: "historia-e-civilizacoes",
-    name: "História & Civilizações Antigas",
-    icon: "⟁",
-    description: "Civilizações antigas, mitologia, simbolismo e as origens do pensamento humano.",
-    keywords: "história,historia,history,ancient,antiga,civilização,civilization,egito,egypt,mythology,mitologia,symbol,símbolo,archaeology,arqueologia,myth,mito",
-  },
-];
+// Temas e aspectos vivem em ./taxonomy.ts
+const topics = TAXONOMY;
 
 // Fontes iniciais (o administrador pode editar/desativar em /admin/fontes)
 const sources: { name: string; type: string; value: string; topic?: string; autoApprove?: boolean }[] = [
@@ -76,9 +29,8 @@ const sources: { name: string; type: string; value: string; topic?: string; auto
   { name: "Tricycle", type: "RSS", value: "https://tricycle.org/feed/", topic: "meditacao-e-praticas" },
   { name: "TED (YouTube)", type: "YOUTUBE_CHANNEL", value: "UCAuUUnT6oDeKwE6v1NGQxug", topic: "consciencia-e-mente" },
   { name: "Big Think (YouTube)", type: "YOUTUBE_CHANNEL", value: "UCvQECJukTDE2i6aCoMnS-Vg", topic: "consciencia-e-mente" },
-  { name: "YouTube: consciência", type: "YOUTUBE_SEARCH", value: "expansão da consciência palestra", topic: "consciencia-e-mente" },
-  { name: "YouTube: meditação guiada", type: "YOUTUBE_SEARCH", value: "meditação guiada atenção plena", topic: "meditacao-e-praticas" },
-  { name: "YouTube: física quântica", type: "YOUTUBE_SEARCH", value: "física quântica consciência documentário", topic: "ciencia-e-cosmos" },
+  // Varredura temática: as buscas vêm dos aspectos de cada tema (valor = máximo de buscas por execução)
+  { name: "Varredura temática do YouTube", type: "YOUTUBE_SWEEP", value: "30" },
   { name: "Gutenberg: meditação", type: "GUTENBERG", value: "meditation", topic: "meditacao-e-praticas", autoApprove: true },
   { name: "Gutenberg: filosofia estoica", type: "GUTENBERG", value: "stoic", topic: "filosofia", autoApprove: true },
   { name: "Gutenberg: misticismo", type: "GUTENBERG", value: "mysticism", topic: "espiritualidade-e-tradicoes", autoApprove: true },
@@ -120,7 +72,8 @@ const products = [
 
 async function main() {
   const topicIds: Record<string, string> = {};
-  for (const [i, t] of topics.entries()) {
+  let aspectCount = 0;
+  for (const [i, { aspects, ...t }] of topics.entries()) {
     const [row] = await db
       .insert(topicsT)
       .values({ ...t, order: i })
@@ -130,6 +83,19 @@ async function main() {
       })
       .returning({ id: topicsT.id });
     topicIds[t.slug] = row.id;
+
+    // Aspectos: nome/descrição/ordem seguem o código; palavras-chave e buscas, depois de criadas,
+    // pertencem ao painel (/admin/temas) e não são sobrescritas por um novo seed.
+    for (const [j, a] of aspects.entries()) {
+      await db
+        .insert(aspectsT)
+        .values({ ...a, queries: a.queries.join("\n"), topicId: row.id, order: j })
+        .onConflictDoUpdate({
+          target: aspectsT.slug,
+          set: { name: a.name, description: a.description, topicId: row.id, order: j },
+        });
+      aspectCount++;
+    }
   }
 
   for (const s of sources) {
@@ -169,6 +135,14 @@ async function main() {
 
   for (const p of products) {
     await db.insert(productsT).values(p).onConflictDoNothing({ target: productsT.slug });
+    const product = await db.query.products.findFirst({ where: eq(productsT.slug, p.slug) });
+    const links = (PRODUCT_TOPICS[p.slug] ?? []).filter((slug) => topicIds[slug]);
+    if (product && links.length) {
+      await db
+        .insert(productTopics)
+        .values(links.map((slug) => ({ productId: product.id, topicId: topicIds[slug] })))
+        .onConflictDoNothing();
+    }
   }
 
   // Admin inicial opcional: defina ADMIN_EMAIL e SEED_ADMIN_PASSWORD
@@ -188,7 +162,7 @@ async function main() {
     console.log(`Admin pronto: ${adminEmail}`);
   }
 
-  console.log(`Seed ok: ${topics.length} assuntos, ${sources.length} fontes, ${classics.length} clássicos, ${products.length} produtos.`);
+  console.log(`Seed ok: ${topics.length} assuntos, ${aspectCount} aspectos, ${sources.length} fontes, ${classics.length} clássicos, ${products.length} produtos.`);
 }
 
 main()

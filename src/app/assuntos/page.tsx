@@ -30,6 +30,11 @@ export default async function Assuntos() {
                 <span className="mt-3 block max-w-xl text-sm leading-relaxed text-mist/70 transition duration-700 group-hover:text-mist">
                   {t.description}
                 </span>
+                {t.aspects.length > 0 && (
+                  <span className="mt-4 block max-w-2xl font-mono text-[0.6rem] uppercase leading-relaxed tracking-[0.18em] text-mist/45 transition duration-700 group-hover:text-mist/80">
+                    {t.aspects.map((a) => a.name).join("  ·  ")}
+                  </span>
+                )}
               </span>
               <span className="pt-2 font-mono text-[0.62rem] tracking-widest text-mist/50">{counts[t.id] ?? 0}</span>
             </Link>

@@ -34,7 +34,7 @@ export function ContentCard({ item, locked, index }: { item: ContentWithTopic; l
         <p className="label-mono !text-[0.58rem]">
           {index !== undefined && <span className="text-mist/50">{String(index + 1).padStart(2, "0")} — </span>}
           {TYPE_LABEL[item.type]}
-          {item.topic && <span className="text-mist/60"> · {item.topic.name}</span>}
+          {(item.aspect || item.topic) && <span className="text-mist/60"> · {item.aspect?.name ?? item.topic?.name}</span>}
         </p>
         <h3 className="mt-3 font-display text-2xl leading-tight text-light/90 transition duration-500 line-clamp-2 group-hover:text-light">
           {item.title}

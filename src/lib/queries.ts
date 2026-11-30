@@ -1,16 +1,33 @@
 import "server-only";
-import { and, asc, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNotNull, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { contents, favorites, products, topics } from "@/db/schema";
+import { aspects, contents, favorites, products, productTopics, topics } from "@/db/schema";
 
 export type ContentWithTopic = typeof contents.$inferSelect & {
   topic: { slug: string; name: string; icon: string } | null;
+  aspect: { slug: string; name: string } | null;
 };
 
-const withTopic = { topic: { columns: { slug: true, name: true, icon: true } } } as const;
+const withTopic = {
+  topic: { columns: { slug: true, name: true, icon: true } },
+  aspect: { columns: { slug: true, name: true } },
+} as const;
 
 export async function listTopics() {
-  return db.query.topics.findMany({ orderBy: [asc(topics.order)] });
+  return db.query.topics.findMany({
+    orderBy: [asc(topics.order)],
+    with: { aspects: { where: eq(aspects.active, true), orderBy: [asc(aspects.order)] } },
+  });
+}
+
+/** Quantos conteúdos publicados há em cada aspecto */
+export async function aspectCounts() {
+  const rows = await db
+    .select({ aspectId: contents.aspectId, n: count() })
+    .from(contents)
+    .where(and(eq(contents.status, "APPROVED"), isNotNull(contents.aspectId)))
+    .groupBy(contents.aspectId);
+  return Object.fromEntries(rows.map((r) => [r.aspectId ?? "", Number(r.n)]));
 }
 
 export async function topicCounts() {
@@ -25,6 +42,7 @@ export async function topicCounts() {
 export async function listContents(opts: {
   type?: string;
   topicId?: string;
+  aspectId?: string;
   q?: string;
   limit?: number;
   offset?: number;
@@ -33,6 +51,7 @@ export async function listContents(opts: {
   const where: SQL[] = [eq(contents.status, "APPROVED")];
   if (opts.type) where.push(eq(contents.type, opts.type));
   if (opts.topicId) where.push(eq(contents.topicId, opts.topicId));
+  if (opts.aspectId) where.push(eq(contents.aspectId, opts.aspectId));
   if (opts.q) {
     const like = `%${opts.q}%`;
     where.push(or(ilike(contents.title, like), ilike(contents.summary, like), ilike(contents.author, like))!);
@@ -67,4 +86,25 @@ export async function listProducts(category?: string) {
     where: category ? and(eq(products.active, true), eq(products.category, category)) : eq(products.active, true),
     orderBy: [asc(products.category), asc(products.name)],
   });
+}
+
+/**
+ * Produtos indicados para um tema (a ponte entre o conteúdo e a loja).
+ * Sem produtos ligados ao tema, mostra os mais em conta da loja para não deixar a vitrine vazia.
+ */
+export async function productsForTopic(topicId: string | null | undefined, limit = 3) {
+  if (topicId) {
+    const linked = await db
+      .select({ id: productTopics.productId })
+      .from(productTopics)
+      .where(eq(productTopics.topicId, topicId));
+    if (linked.length) {
+      return db.query.products.findMany({
+        where: and(eq(products.active, true), inArray(products.id, linked.map((l) => l.id))),
+        orderBy: [asc(products.priceCents)],
+        limit,
+      });
+    }
+  }
+  return db.query.products.findMany({ where: eq(products.active, true), orderBy: [asc(products.priceCents)], limit });
 }

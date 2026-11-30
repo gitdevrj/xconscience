@@ -5,6 +5,9 @@ import { SOURCE_TYPES } from "@/lib/collector";
 import { createSourceAction, deleteSourceAction, runCollectorAction, toggleSourceAction } from "../actions";
 import { SubmitButton } from "../SubmitButton";
 
+/** A varredura pode levar dezenas de segundos — o botão "coletar" roda aqui */
+export const maxDuration = 300;
+
 export const metadata = { title: "Fontes de coleta" };
 
 export default async function Fontes() {
