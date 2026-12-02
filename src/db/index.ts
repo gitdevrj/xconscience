@@ -15,7 +15,11 @@ function create(): DB {
     const client = postgres(url, { max: 5, prepare: false });
     return drizzlePg(client, { schema });
   }
-  const dir = process.env.PGLITE_DIR || "./.pglite";
+  // No `next build`, vários processos importam este módulo ao mesmo tempo; abrir o mesmo diretório
+  // em paralelo corrompe o PGlite. Como as páginas são dinâmicas, o build não consulta o banco:
+  // nessa fase usa um banco em memória, descartável.
+  const building = process.env.NEXT_PHASE === "phase-production-build";
+  const dir = building ? undefined : process.env.PGLITE_DIR || "./.pglite";
   return drizzlePglite(new PGlite(dir), { schema }) as unknown as DB;
 }
 

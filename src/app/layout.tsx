@@ -15,6 +15,8 @@ import { SoundToggle } from "@/components/SoundToggle";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  openGraph: { siteName: "xconscience", locale: "pt_BR", type: "website" },
   title: { default: "xconscience", template: "%s · xconscience" },
   description:
     "Artigos, eBooks e vídeos sobre consciência, filosofia, espiritualidade e ciência — coletados, organizados e curados em um só lugar.",
