@@ -1,0 +1,7 @@
+# Nunca enviar para a Vercel
+.env
+.env.*
+!.env.example
+.pglite
+node_modules
+.next
